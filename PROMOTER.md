@@ -57,7 +57,12 @@ may be a private individual (LOOM.md §9.8):
 - a work's `creator` name publishes only when the work or its maker is
   identified (a `creatorDid`, the work's own DID, or an external id), so
   "a painting by J" keeps J local;
-- a `did` or `creatorDid` that is not a well-formed DID counts as absent.
+- a `did` or `creatorDid` that is not a well-formed DID counts as absent;
+- **sources** (lexicons 1.1.0). Where the information came from (`source`), and who or what passed it on (`via`).
+  - **Published as written:** a press release, a website, a mailing list, or a published record (`at://` only).
+  - **People:** a `person` source publishes only with a DID.
+  - **Bare names:** a name with no type, uri or record is dropped, so "via Sam from work" stays local.
+  - **Public-by-intent records** (creative, place, offer), which otherwise publish as authored, apply this same rule to their `sources`.
 The note text publishes exactly as written: selecting a strand is the act
 of consent.
 
