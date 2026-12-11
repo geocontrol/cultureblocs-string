@@ -13,6 +13,36 @@ Versioning follows semver, read for schemas:
   entry, or a deprecation.
 - **PATCH**: descriptions and documentation only; no change to what validates.
 
+## [1.1.0] - 2026-12-11
+
+Adds sources: where a record's information came from, and who or what passed
+it on. Minor: one new def and one new optional field; every 1.0.0 record is
+still valid.
+
+### Added
+
+- `com.cultureblocs.defs#source`. One source of information:
+  - **`role`**: `source` (where it originated: a press release, the venue's own site, a catalogue) or `via` (who or what passed it on: a mailing list, a friend's post, an aggregator). Readers treat any other value as `source`.
+  - **`type`**: known values `website`, `publication`, `pressRelease`, `mailingList`, `socialPost`, `broadcast`, `dataset`, `record`, `organisation`, `person`, `firsthand`.
+  - **Where it is:** `name`, `uri`, `record` (a `#strongRef` to an ATProto record) and `did`. Give at least one of `uri`, `record`, `did` or `name`.
+  - **Terms and context:** `license` (an SPDX id or a URL), `retrievedAt` and `note`.
+- **`sources`**: an optional array of up to 20 `#source` entries, on every current record type:
+  - `bead`, `annotation` and `strand`;
+  - `creative.profile`, `creative.work` and `creative.connection`;
+  - `place.profile`, `place.lineup` and `offer`.
+
+  The deprecated `venue.*` types don't get it. Nor does the vendored `community.lexicon.calendar.event`, which this package can't change. An event's sources belong on its `place.lineup`, or on the bead that links to it.
+
+### Publishing rule
+
+A person is named only by DID. The publish strip (`string/app/strip.py` and
+`sdk/js/strip.js`) drops two kinds of source:
+- a `person` source without a valid DID;
+- a bare name with no type, uri or record.
+
+Either may be a private individual. "Via a friend" stays on the author's own
+String unless the friend has a public account.
+
 ## [1.0.0] - 2026-12-05
 
 First versioned release. Records the lexicons as they stood on `main` after

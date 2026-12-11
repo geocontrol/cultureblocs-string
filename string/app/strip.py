@@ -156,6 +156,40 @@ def strip_work_ref(work) -> dict | None:
     return out
 
 
+SOURCE_ROLES = ("source", "via")
+SOURCE_FIELDS = ("type", "name", "uri", "license", "retrievedAt", "note")
+
+
+def strip_source(source) -> dict | None:
+    """The public form of one defs#source, or None if it must not publish.
+
+    A person is named only by DID. A `person` source without a valid DID is
+    dropped, and so is a bare name with no type, uri or record: either may be
+    a private individual ("via a friend"). A `did` that is not a DID counts as
+    absent; a `record` publishes only as an at:// uri and its cid.
+    """
+    if not isinstance(source, dict):
+        return None
+    out = {"role": source["role"] if source.get("role") in SOURCE_ROLES else "source"}
+    out.update(_pick(source, SOURCE_FIELDS))
+    record = source.get("record")
+    if isinstance(record, dict) and _str(record.get("uri")) and record["uri"].startswith("at://"):
+        out["record"] = _pick(record, ("uri", "cid"))
+    if _did(source.get("did")):
+        out["did"] = source["did"]
+    if "did" not in out and (out.get("type") == "person"
+                             or ("type" not in out and "uri" not in out and "record" not in out)):
+        return None
+    if not any(k in out for k in ("uri", "record", "did", "name")):
+        return None
+    return out
+
+
+def strip_sources(sources) -> list[dict]:
+    kept = (strip_source(s) for s in (sources if isinstance(sources, list) else []))
+    return [s for s in kept if s is not None]
+
+
 def _common(body: dict, out: dict) -> dict:
     tags = strip_tags(body.get("tags"))
     if tags:
@@ -166,6 +200,9 @@ def _common(body: dict, out: dict) -> dict:
     refs = strip_refs(body.get("refs"))
     if refs:
         out["refs"] = refs
+    sources = strip_sources(body.get("sources"))
+    if sources:
+        out["sources"] = sources
     return out
 
 
@@ -269,6 +306,12 @@ def strip_public(body: dict) -> dict:
     These are written to be read by strangers, so the body publishes as
     authored — minus local-only machinery: provenance (device/app internals)
     and `media` refs that point at files on the author's own String. A venue's
-    address and coordinates are the point of the record and stay.
+    address and coordinates are the point of the record and stay. `sources`
+    go through strip_sources even here: a record meant for strangers may
+    still say it came via someone who never chose to be public.
     """
-    return {k: v for k, v in body.items() if k not in ("provenance", "media")}
+    out = {k: v for k, v in body.items() if k not in ("provenance", "media", "sources")}
+    sources = strip_sources(body.get("sources"))
+    if sources:
+        out["sources"] = sources
+    return out

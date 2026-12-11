@@ -67,11 +67,12 @@ def test_check_catches_hash_drift_and_unlisted_files(pkg):
 
 def test_check_catches_bad_json_version_and_changelog(pkg):
     (pkg / "com/cultureblocs/strand.json").write_text("{nope")
-    (pkg / "VERSION").write_text("1.1.0\n")
+    current = (pkg / "VERSION").read_text().strip()
+    (pkg / "VERSION").write_text("99.0.0\n")   # a version with no changelog entry
     problems = lexicons.check(pkg)
     assert any("strand.json: not valid JSON" in p for p in problems)
-    assert any("no '## 1.1.0' heading" in p for p in problems)
-    assert any("version '1.0.0' != VERSION '1.1.0'" in p for p in problems)
+    assert any("no '## 99.0.0' heading" in p for p in problems)
+    assert any(f"version '{current}' != VERSION '99.0.0'" in p for p in problems)
 
 
 def write_lock(repo_dir: Path, **over) -> Path:
@@ -86,7 +87,8 @@ def test_sync_writes_verified_package_then_check_passes(tmp_path):
     tarball = make_tarball(ROOT / "lexicons")
     calls = []
     fetch = lambda repo, ref: calls.append((repo, ref)) or tarball  # noqa: E731
-    lock = write_lock(tmp_path, version="1.0.0", index="index.json")
+    version = (ROOT / "lexicons/VERSION").read_text().strip()
+    lock = write_lock(tmp_path, version=version, index="index.json")
     stale = tmp_path / "vendor/lexicons/com/cultureblocs/gone.json"
     stale.parent.mkdir(parents=True)
     stale.write_text("{}")

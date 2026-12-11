@@ -1338,5 +1338,219 @@
         }
       }
     }
+  },
+  {
+    "name": "sources publish; a private person, a bare name, a bad DID, a local record and an empty source do not",
+    "fn": "bead",
+    "body": {
+      "$type": "com.cultureblocs.bead",
+      "createdAt": "2026-12-11T10:00:00Z",
+      "kind": "visit",
+      "note": "Late opening, free entry.",
+      "sources": [
+        {
+          "role": "source",
+          "type": "pressRelease",
+          "name": "Gallery press release",
+          "uri": "https://gallery.example/press/late-opening",
+          "license": "CC-BY-4.0",
+          "retrievedAt": "2026-12-10T09:00:00Z",
+          "note": "times may change"
+        },
+        {
+          "role": "via",
+          "type": "mailingList",
+          "name": "Gallery mailing list"
+        },
+        {
+          "role": "via",
+          "type": "socialPost",
+          "record": {
+            "uri": "at://did:plc:friend1/com.cultureblocs.bead/3l2",
+            "cid": "bafyrei123",
+            "local": "spine://x"
+          }
+        },
+        {
+          "role": "via",
+          "type": "person",
+          "name": "Alex",
+          "did": "did:plc:alexpublic"
+        },
+        {
+          "role": "via",
+          "type": "person",
+          "name": "My neighbour"
+        },
+        {
+          "role": "via",
+          "name": "Sam from work"
+        },
+        {
+          "role": "via",
+          "type": "person",
+          "name": "Pat",
+          "did": "not-a-did"
+        },
+        {
+          "role": "rumour",
+          "uri": "https://news.example/story"
+        },
+        {
+          "type": "website",
+          "note": "nothing to point at"
+        },
+        {
+          "role": "source",
+          "type": "record",
+          "record": {
+            "uri": "spine://local/bead/1"
+          }
+        },
+        "just a string"
+      ]
+    },
+    "expected": {
+      "$type": "com.cultureblocs.bead",
+      "createdAt": "2026-12-11T10:00:00Z",
+      "kind": "visit",
+      "note": "Late opening, free entry.",
+      "sources": [
+        {
+          "role": "source",
+          "type": "pressRelease",
+          "name": "Gallery press release",
+          "uri": "https://gallery.example/press/late-opening",
+          "license": "CC-BY-4.0",
+          "retrievedAt": "2026-12-10T09:00:00Z",
+          "note": "times may change"
+        },
+        {
+          "role": "via",
+          "type": "mailingList",
+          "name": "Gallery mailing list"
+        },
+        {
+          "role": "via",
+          "type": "socialPost",
+          "record": {
+            "uri": "at://did:plc:friend1/com.cultureblocs.bead/3l2",
+            "cid": "bafyrei123"
+          }
+        },
+        {
+          "role": "via",
+          "type": "person",
+          "name": "Alex",
+          "did": "did:plc:alexpublic"
+        },
+        {
+          "role": "source",
+          "uri": "https://news.example/story"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a strand's sources follow the same rule",
+    "fn": "strand",
+    "body": {
+      "$type": "com.cultureblocs.strand",
+      "createdAt": "2026-12-11T10:00:00Z",
+      "title": "December openings",
+      "sources": [
+        {
+          "role": "via",
+          "name": "Jo"
+        },
+        {
+          "role": "source",
+          "type": "publication",
+          "name": "The listings page",
+          "uri": "https://listings.example/dec"
+        }
+      ]
+    },
+    "expected": {
+      "$type": "com.cultureblocs.strand",
+      "createdAt": "2026-12-11T10:00:00Z",
+      "title": "December openings",
+      "sources": [
+        {
+          "role": "source",
+          "type": "publication",
+          "name": "The listings page",
+          "uri": "https://listings.example/dec"
+        }
+      ],
+      "items": []
+    }
+  },
+  {
+    "name": "all sources dropped means no sources field, so an unsourced bead's hash is unchanged",
+    "fn": "bead",
+    "body": {
+      "$type": "com.cultureblocs.bead",
+      "createdAt": "2026-12-11T10:00:00Z",
+      "kind": "visit",
+      "note": "Late opening, free entry.",
+      "sources": [
+        {
+          "role": "via",
+          "name": "a friend"
+        }
+      ]
+    },
+    "expected": {
+      "$type": "com.cultureblocs.bead",
+      "createdAt": "2026-12-11T10:00:00Z",
+      "kind": "visit",
+      "note": "Late opening, free entry."
+    }
+  },
+  {
+    "name": "public-by-intent records keep their sources, minus private people",
+    "fn": "public",
+    "body": {
+      "$type": "com.cultureblocs.place.lineup",
+      "event": {
+        "uri": "at://did:plc:v/community.lexicon.calendar.event/1"
+      },
+      "createdAt": "2026-12-11T10:00:00Z",
+      "provenance": {
+        "app": "loom",
+        "mintedAt": "2026-12-11T10:00:00Z"
+      },
+      "sources": [
+        {
+          "role": "source",
+          "type": "website",
+          "name": "Venue website",
+          "uri": "https://venue.example/whats-on",
+          "license": "https://venue.example/terms"
+        },
+        {
+          "role": "via",
+          "type": "person",
+          "name": "A volunteer"
+        }
+      ]
+    },
+    "expected": {
+      "$type": "com.cultureblocs.place.lineup",
+      "event": {
+        "uri": "at://did:plc:v/community.lexicon.calendar.event/1"
+      },
+      "createdAt": "2026-12-11T10:00:00Z",
+      "sources": [
+        {
+          "role": "source",
+          "type": "website",
+          "name": "Venue website",
+          "uri": "https://venue.example/whats-on",
+          "license": "https://venue.example/terms"
+        }
+      ]
+    }
   }
 ]

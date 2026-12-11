@@ -65,6 +65,26 @@ function requireType(body) {
   return body['$type'];
 }
 
+const SOURCE_ROLES = ['source', 'via'];
+const SOURCE_KEEP = ['type', 'name', 'uri', 'license', 'retrievedAt', 'note'];
+
+/* One defs#source, or null if it must not publish. A person is named only by
+ * DID: a `person` source without a valid DID is dropped, and so is a bare
+ * name with no type, uri or record (either may be a private individual, as in
+ * "via a friend"). A `record` publishes only as an at:// uri and its cid. */
+export function stripSource(source) {
+  if (!isObject(source)) return null;
+  const out = { role: SOURCE_ROLES.includes(source.role) ? source.role : 'source', ...pick(source, SOURCE_KEEP) };
+  const record = source.record;
+  if (isObject(record) && str(record.uri) && record.uri.startsWith('at://')) out.record = pick(record, ['uri', 'cid']);
+  if (did(source.did)) out.did = source.did;
+  if (!('did' in out) && (out.type === 'person' || (!('type' in out) && !('uri' in out) && !('record' in out)))) return null;
+  if (!['uri', 'record', 'did', 'name'].some((k) => k in out)) return null;
+  return out;
+}
+
+export const stripSources = (sources) => list(sources).map(stripSource).filter((s) => s !== null);
+
 /* linkRefs: uri and title only. */
 export const stripLinks = (links) =>
   list(links).filter((l) => isObject(l) && str(l.uri)).map((l) => pick(l, ['uri', 'title']));
@@ -133,6 +153,8 @@ function common(body, out) {
   if (links.length) out.links = links;
   const refs = stripRefs(body.refs);
   if (refs.length) out.refs = refs;
+  const sources = stripSources(body.sources);
+  if (sources.length) out.sources = sources;
   return out;
 }
 
@@ -200,8 +222,12 @@ export function stripStrand(body, items) {
 export function stripPublic(body) {
   const out = {};
   for (const [k, v] of Object.entries(body)) {
-    if (!LOCAL_ONLY.includes(k)) out[k] = v;
+    if (!LOCAL_ONLY.includes(k) && k !== 'sources') out[k] = v;
   }
+  /* Sources go through stripSources even here: a record meant for strangers
+   * may still say it came via someone who never chose to be public. */
+  const sources = stripSources(body.sources);
+  if (sources.length) out.sources = sources;
   return out;
 }
 

@@ -51,6 +51,6 @@ identity or publish without an explicit user request.
 ## Safety rails
 - Machine sources (scrobbler) mint proposals; a human keeps or releases them.
 - Do not DELETE beads; DELETE is for strands (curation) only.
-- Privacy strip on publish/export is automatic (geo, provenance, media out);
+- Privacy strip on publish/export is automatic (geo, provenance, media out; `sources` publish, except people without a DID and bare names);
   what remains in a note is the user's own words — surface any names of
   people in notes before publishing and ask.
