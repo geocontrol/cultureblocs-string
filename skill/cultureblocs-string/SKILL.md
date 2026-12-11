@@ -17,6 +17,17 @@ Never print the token.
 Kind guidance: read/listen/watch for at-home culture; visit for being out;
 bloc when unsure. Never invent a --time; omit it for "now".
 
+Sources (optional, repeatable): `--source "name|link|type|licence"` is where
+the information came from, and `--via` is who passed it on. The link may be a
+URL, a DID or an at:// record. Types: website, publication, pressRelease,
+mailingList, socialPost, broadcast, dataset, record, organisation, person,
+firsthand. Example: `--source "Gallery press release|https://…|pressRelease"
+--via "Gallery mailing list||mailingList"`. Record only sources the user
+actually gave or that the information plainly came from; never invent one. A
+person publishes only with their DID, and a bare name never does, so
+"via a friend" stays on the String. creative.py and venue.py (profile,
+lineup) take the same flags; a calendar event can't carry them.
+
 ## Inspect
     curl -s -H "Authorization: Bearer $T" "http://localhost:8100/records?day=YYYY-MM-DD" | jq
     curl -s -H "Authorization: Bearer $T" "http://localhost:8100/days" | jq
@@ -25,7 +36,8 @@ Strands: GET /records?type=com.cultureblocs.strand
 ## Edit a bead
     curl -s -H "Authorization: Bearer $T" -X PATCH http://localhost:8100/records/{id} -H 'content-type: application/json' -d '{"fields":{"note":"...","tags":["..."]}}'
 Fields shallow-merge and re-validate. Never edit mint facts (createdAt,
-provenance) — only the envelope (note, tags, subject, links, kind, media).
+provenance) — only the envelope (note, tags, subject, links, sources, kind, media).
+`"sources": null` removes them; sending a list replaces the whole list.
 
 ## Strands (grouping)
 Create via POST /records with type com.cultureblocs.strand, body.items =

@@ -46,7 +46,7 @@ import urllib.parse
 import urllib.request
 
 from . import refs
-from .strip import content_hash, drift_hash, strip_bead, strip_ref
+from .strip import content_hash, drift_hash, strip_bead, strip_ref, strip_source
 
 COLLECTIONS = ("com.cultureblocs.bead", "com.cultureblocs.annotation")
 STRAND = "com.cultureblocs.strand"
@@ -122,6 +122,11 @@ def _public(body: dict) -> dict:
     return out
 
 
+# List fields whose entries the strip may withhold one by one: on import the
+# String keeps the withheld entries, whatever the network did to the list.
+PRIVATE_KEPT = {"refs": strip_ref, "sources": strip_source}
+
+
 def _merged(held: dict, network: dict) -> dict:
     """The held body, with what changed publicly on the network taken in.
 
@@ -133,7 +138,10 @@ def _merged(held: dict, network: dict) -> dict:
       subject  a strongRef from the network replaces it; a place renamed on the
                network keeps its coordinates and takes the new name
       refs     the network's public refs, plus every held ref the strip would
-               have withheld (a person ref not public anywhere stays private)
+               have withheld (a person ref not public anywhere stays private);
+               also when the network dropped refs altogether
+      sources  the same: the network's, plus every held source the strip
+               withheld ("via a neighbour" stays on the String)
       others   the network's value, or gone if the network dropped it
 
     Keys the strip never publishes (provenance, media, geo) are the String's
@@ -145,7 +153,10 @@ def _merged(held: dict, network: dict) -> dict:
     for key in (set(pub_held) | set(pub_net)) - {"$type"}:
         if pub_held.get(key) == pub_net.get(key):
             continue                                   # unchanged publicly: keep ours whole
-        if key not in network:
+        if key in PRIVATE_KEPT:
+            private = [x for x in (held.get(key) or []) if PRIVATE_KEPT[key](x) is None]
+            out[key] = list(network.get(key) or []) + private
+        elif key not in network:
             out.pop(key, None)
         elif key == "subject":
             mine, theirs = held.get("subject"), network["subject"]
@@ -153,13 +164,11 @@ def _merged(held: dict, network: dict) -> dict:
                              and not str(theirs.get("uri", "")).startswith("at://")
                              and not str(mine.get("uri", "")).startswith("at://"))
             out["subject"] = {**mine, "name": theirs.get("name")} if renamed_place else theirs
-        elif key == "refs":
-            private = [r for r in (held.get("refs") or []) if strip_ref(r) is None]
-            out["refs"] = list(network["refs"] or []) + private
         else:
             out[key] = network[key]
-    if not out.get("refs"):
-        out.pop("refs", None)
+    for key in PRIVATE_KEPT:
+        if not out.get(key):
+            out.pop(key, None)
     if not held.get("media"):          # born public: its photos live only as blobs
         if "images" in network:
             out["images"] = network["images"]
