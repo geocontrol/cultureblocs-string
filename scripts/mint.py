@@ -33,6 +33,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sdk" / "python"))
 from string_auth import default_token  # noqa: E402
+from cultureblocs_sources import add_source_args, sources_from_args  # noqa: E402
 
 
 def main() -> None:
@@ -46,6 +47,7 @@ def main() -> None:
     p.add_argument("--link")
     p.add_argument("--link-title")
     p.add_argument("--time", help="ISO datetime; default now (UTC)")
+    add_source_args(p)
     p.add_argument("--string", "--spine", dest="spine", default=os.environ.get("STRING_URL") or os.environ.get("SPINE_URL", "http://localhost:8100"))
     p.add_argument("--token", default=default_token())
     args = p.parse_args()
@@ -68,6 +70,12 @@ def main() -> None:
         if args.link_title:
             link["title"] = args.link_title
         body["links"] = [link]
+    try:
+        sources = sources_from_args(args.source, args.via)
+    except ValueError as e:
+        p.error(str(e))
+    if sources:
+        body["sources"] = sources
 
     record = {"dedupeKey": f"manual:{uuid.uuid4()}", "type": "com.cultureblocs.bead",
               "sourceApp": "mint-cli", "createdAt": created, "body": body}
