@@ -25,8 +25,10 @@ firsthand. Example: `--source "Gallery press release|https://…|pressRelease"
 --via "Gallery mailing list||mailingList"`. Record only sources the user
 actually gave or that the information plainly came from; never invent one. A
 person publishes only with their DID, and a bare name never does, so
-"via a friend" stays on the String. creative.py and venue.py (profile,
-lineup) take the same flags; a calendar event can't carry them.
+"via a friend" stays on the String. `--client "name|link"` (once) names the
+app the record was written with, e.g. `--client "Auracles|https://…"`; use it
+only when the user is writing on behalf of that app. creative.py and venue.py
+(profile, lineup) take the same flags; a calendar event can't carry them.
 
 ## Inspect
     curl -s -H "Authorization: Bearer $T" "http://localhost:8100/records?day=YYYY-MM-DD" | jq

@@ -1,6 +1,6 @@
 """Sources in the String itself (lexicons 1.1.0): the API stores and edits
 them, the network import keeps the ones the strip withheld, and the
-record-writing scripts take --source and --via."""
+record-writing scripts take --source, --via and (lexicons 1.2.0) --client."""
 import subprocess
 import sys
 from pathlib import Path
@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "string"))
 sys.path.insert(0, str(ROOT / "sdk" / "python"))
 from app.pds_import import _merged  # noqa: E402
-from cultureblocs_sources import parse_source, sources_from_args  # noqa: E402
+from cultureblocs_sources import parse_client, parse_source, sources_from_args  # noqa: E402
+from app.strip import strip_source  # noqa: E402
 
 BEAD = "com.cultureblocs.bead"
 PRESS = {"role": "source", "type": "pressRelease", "name": "Gallery press release",
@@ -111,9 +112,9 @@ def test_parse_source_reads_name_link_type_licence():
 
 
 @pytest.mark.parametrize("script", ["mint.py", "creative.py", "venue.py"])
-def test_each_script_offers_source_and_via(script):
+def test_each_script_offers_source_via_and_client(script):
     out = subprocess.run([sys.executable, str(ROOT / "scripts" / script), "--help"], capture_output=True, text=True)
-    assert "--source" in out.stdout and "--via" in out.stdout
+    assert "--source" in out.stdout and "--via" in out.stdout and "--client" in out.stdout
 
 
 def test_venue_refuses_sources_on_an_event():
@@ -121,3 +122,41 @@ def test_venue_refuses_sources_on_an_event():
                           "--start", "2026-12-12T19:00:00Z", "--via", "List||mailingList"],
                          capture_output=True, text=True)
     assert out.returncode != 0 and "put them on its lineup" in out.stderr
+
+
+def test_parse_client_reads_name_and_link_and_publishes():
+    auracles = {"role": "client", "type": "app", "name": "Auracles", "uri": "https://auracles.example"}
+    assert parse_client(" Auracles | https://auracles.example ") == auracles
+    assert parse_client("Orbal|did:web:orbal.example") == {"role": "client", "type": "app", "name": "Orbal",
+                                                            "did": "did:web:orbal.example"}
+    assert parse_client("Orbal") == {"role": "client", "type": "app", "name": "Orbal"}
+    assert strip_source(parse_client("Orbal")) == {"role": "client", "type": "app", "name": "Orbal"}, \
+        "a client with a name alone publishes: its type says it is an app, not a person"
+    for bad in ("", "|https://x.example", "a|b|c", "x|at://did:plc:f/com.cultureblocs.bead/1"):
+        with pytest.raises(ValueError):
+            parse_client(bad)
+
+
+def test_client_comes_last_and_only_once():
+    out = sources_from_args(["Press||pressRelease"], None, "Auracles|https://auracles.example")
+    assert [s["role"] for s in out] == ["source", "client"]
+    assert sources_from_args(None, None, None) == []
+
+
+def test_a_client_written_through_the_api_is_stored_and_valid(client):
+    result = ingest(client, "c1", sources=[PRESS, parse_client("Auracles|https://auracles.example")])
+    assert result["status"] == "created", result
+    assert client.get(f"/records/{result['id']}").json()["body"]["sources"][-1]["role"] == "client"
+
+
+def test_venue_refuses_a_client_on_an_event_too():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "venue.py"), "event", "--title", "x",
+                          "--start", "2026-12-12T19:00:00Z", "--client", "Doors"],
+                         capture_output=True, text=True)
+    assert out.returncode != 0 and "put them on its lineup" in out.stderr
+
+
+def test_a_script_rejects_a_client_without_a_name():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "mint.py"), "--note", "x",
+                          "--client", "|https://x.example"], capture_output=True, text=True)
+    assert out.returncode != 0 and "a client needs a name" in out.stderr

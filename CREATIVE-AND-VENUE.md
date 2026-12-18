@@ -165,7 +165,8 @@ You host the String; the venue owns its identity and its records.
    the line-up came from: the venue's own site, a promoter's announcement,
    a mailing list. A person is published only with their DID. The event
    itself is the shared calendar record and can't carry sources, so they go
-   on the line-up.
+   on the line-up. `--client "name|link"` (once) names the app the record
+   was written with, when a script writes on behalf of one.
 
    Or use **Doors**, which writes both records from one form.
 
