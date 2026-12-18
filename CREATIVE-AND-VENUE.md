@@ -157,8 +157,15 @@ You host the String; the venue owns its identity and its records.
 
        python scripts/venue.py lineup --event-uri at://…/community.lexicon.calendar.event/… \
          --event-cid bafy… --place-uri at://…/com.cultureblocs.place.profile/self \
-         --billing "The Bug Club|live"
+         --billing "The Bug Club|live" \
+         --source "The Ivy House listings|https://…|website"
        python scripts/promote.py publish <record-id> --identity ivyhouse
+
+   `--source` and `--via` ("name|link|type|licence", repeatable) say where
+   the line-up came from: the venue's own site, a promoter's announcement,
+   a mailing list. A person is published only with their DID. The event
+   itself is the shared calendar record and can't carry sources, so they go
+   on the line-up.
 
    Or use **Doors**, which writes both records from one form.
 
