@@ -222,7 +222,7 @@ def main() -> None:
     p.add_argument("--token", default=default_token())
     args = p.parse_args()
     try:
-        args.sources = sources_from_args(args.source, args.via)
+        args.sources = sources_from_args(args.source, args.via, args.client)
     except ValueError as e:
         p.error(str(e))
     if args.sources and args.cmd == "event":

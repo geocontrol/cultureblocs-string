@@ -71,7 +71,7 @@ def main() -> None:
             link["title"] = args.link_title
         body["links"] = [link]
     try:
-        sources = sources_from_args(args.source, args.via)
+        sources = sources_from_args(args.source, args.via, args.client)
     except ValueError as e:
         p.error(str(e))
     if sources:
