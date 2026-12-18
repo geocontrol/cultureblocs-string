@@ -1552,5 +1552,91 @@
         }
       ]
     }
+  },
+  {
+    "name": "a client source publishes: an app that supplied the data and published it gets one entry of each role",
+    "fn": "public",
+    "body": {
+      "$type": "com.cultureblocs.creative.profile",
+      "name": "An Artist",
+      "bio": "Songwriter and producer.",
+      "createdAt": "2026-12-18T10:00:00Z",
+      "provenance": {
+        "app": "auracles",
+        "mintedAt": "2026-12-18T10:00:00Z"
+      },
+      "sources": [
+        {
+          "role": "source",
+          "type": "website",
+          "name": "Artist's Auracles profile",
+          "uri": "https://auracles.example/artist"
+        },
+        {
+          "role": "client",
+          "type": "app",
+          "name": "Auracles",
+          "uri": "https://auracles.example",
+          "did": "did:web:auracles.example"
+        }
+      ]
+    },
+    "expected": {
+      "$type": "com.cultureblocs.creative.profile",
+      "name": "An Artist",
+      "bio": "Songwriter and producer.",
+      "createdAt": "2026-12-18T10:00:00Z",
+      "sources": [
+        {
+          "role": "source",
+          "type": "website",
+          "name": "Artist's Auracles profile",
+          "uri": "https://auracles.example/artist"
+        },
+        {
+          "role": "client",
+          "type": "app",
+          "name": "Auracles",
+          "uri": "https://auracles.example",
+          "did": "did:web:auracles.example"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a bead's client source publishes; a bare firsthand source beside it does not",
+    "fn": "bead",
+    "body": {
+      "$type": "com.cultureblocs.bead",
+      "createdAt": "2026-12-18T21:00:00Z",
+      "kind": "visit",
+      "note": "Checked in at the gig.",
+      "sources": [
+        {
+          "role": "source",
+          "type": "firsthand"
+        },
+        {
+          "role": "client",
+          "type": "app",
+          "name": "Orbal",
+          "uri": "https://orbal.example"
+        }
+      ]
+    },
+    "expected": {
+      "$type": "com.cultureblocs.bead",
+      "createdAt": "2026-12-18T21:00:00Z",
+      "kind": "visit",
+      "note": "Checked in at the gig.",
+      "sources": [
+        {
+          "role": "client",
+          "type": "app",
+          "name": "Orbal",
+          "uri": "https://orbal.example"
+        }
+      ]
+    }
   }
 ]

@@ -1,4 +1,4 @@
-"""defs#source (lexicons 1.1.0): sources validate on every current record
+"""defs#source (lexicons 1.1.0; role client 1.2.0): sources validate on every current record
 type, and a malformed one is caught. What publishes is in strip-cases.json."""
 import sys
 from pathlib import Path
@@ -73,3 +73,23 @@ def test_stripped_output_still_validates(reg):
                            "event": {"uri": "at://did:plc:v/community.lexicon.calendar.event/1"},
                            "createdAt": "2026-12-11T10:00:00Z", "sources": GOOD})
     assert lineup["sources"] == strip_bead(bead(sources=GOOD))["sources"]
+
+
+CLIENT = {"role": "client", "type": "app", "name": "Auracles",
+          "uri": "https://auracles.example", "did": "did:web:auracles.example"}
+
+
+def test_client_role_and_app_type_are_known_values(reg):
+    src = reg.docs["com.cultureblocs.defs"]["defs"]["source"]["properties"]
+    assert "client" in src["role"]["knownValues"]
+    assert "app" in src["type"]["knownValues"]
+
+
+def test_a_client_source_validates_and_keeps_its_role_through_the_strip(reg):
+    profile = {"$type": "com.cultureblocs.creative.profile", "name": "An Artist",
+               "createdAt": "2026-12-18T10:00:00Z", "sources": [CLIENT]}
+    assert reg.validate_record("com.cultureblocs.creative.profile", profile) == []
+    out = strip_public(profile)
+    assert out["sources"] == [CLIENT]
+    assert reg.validate_record("com.cultureblocs.creative.profile", out) == []
+    assert strip_bead(bead(sources=[CLIENT]))["sources"] == [CLIENT]

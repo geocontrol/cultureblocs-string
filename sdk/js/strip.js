@@ -65,7 +65,7 @@ function requireType(body) {
   return body['$type'];
 }
 
-const SOURCE_ROLES = ['source', 'via'];
+const SOURCE_ROLES = ['source', 'via', 'client'];
 const SOURCE_KEEP = ['type', 'name', 'uri', 'license', 'retrievedAt', 'note'];
 
 /* One defs#source, or null if it must not publish. A person is named only by
