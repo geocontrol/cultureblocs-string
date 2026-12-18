@@ -156,7 +156,7 @@ def strip_work_ref(work) -> dict | None:
     return out
 
 
-SOURCE_ROLES = ("source", "via")
+SOURCE_ROLES = ("source", "via", "client")
 SOURCE_FIELDS = ("type", "name", "uri", "license", "retrievedAt", "note")
 
 

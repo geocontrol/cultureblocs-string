@@ -13,6 +13,37 @@ Versioning follows semver, read for schemas:
   entry, or a deprecation.
 - **PATCH**: descriptions and documentation only; no change to what validates.
 
+## [1.2.0] - 2026-12-18
+
+Lets a source name the app a record was written and published with. Minor:
+two new `knownValues` entries on `defs#source`; every 1.1.0 record is still
+valid.
+
+### Added
+
+- **role `client`** on `com.cultureblocs.defs#source`: the app or service the
+  author used to write and publish the record, e.g. Auracles for a creative
+  profile, or Orbal for a gig check-in.
+  - **It is a claim** made by that app, not proof. The proof of authorship is
+    still the author's DID and repo signature.
+  - **An app can be both.** If it also supplied the data (a prefilled name,
+    bio and profile link), it gets two entries, one `source` and one `client`.
+  - **One client at a time.** An app that edits a record replaces any other
+    `client` entry with its own; `source` entries stay while their data does.
+- **type `app`**: the source is software or a service, normally with role
+  `client`.
+
+### Readers and publishers
+
+- **Readers on 1.1.0** treat an unknown role as `source`, so they show
+  "source: Auracles". That is close enough to be harmless.
+- **The publish strip now lets `client` through.** Before this change,
+  `string/app/strip.py` and `sdk/js/strip.js` rewrote any role they did not
+  know to `source`. Consumers that vendor `strip.js` (Loom) need the new copy
+  as well as the lock bump.
+- **Unchanged:** the person rule, and `defs#provenance`, which stays
+  local-only. Device ids and mint ids never publish.
+
 ## [1.1.0] - 2026-12-11
 
 Adds sources: where a record's information came from, and who or what passed
